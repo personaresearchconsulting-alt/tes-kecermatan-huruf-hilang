@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tes Kecermatan (Huruf Hilang) – POLRI DEMO</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{--navy:#0b2340;--gold:#d4a017;--gray:#f1f5f9;--dark:#071130;--danger:#c0392b;--success:#27ae60;--blue:#2980b9}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#e2e8f0;display:flex;justify-content:center;padding:10px;color:var(--dark)}
+    .wrap{width:100%;max-width:980px;background:#fff;border-top:6px solid var(--navy);border-radius:8px;min-height:90vh;padding:25px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.1);display:flex;flex-direction:column}
+    header{border-bottom:2px solid var(--gray);padding-bottom:15px;margin-bottom:20px;text-align:center}
+    h1{margin:0;font-size:24px;color:var(--navy);text-transform:uppercase}
+    #loginBox{text-align:center;padding:40px 0}
+    input{display:block;width:260px;padding:12px;margin:10px auto;border:1px solid #cbd5e1;border-radius:6px;font-size:16px}
+    button{background:var(--navy);color:var(--gold);padding:12px 45px;border:none;border-radius:6px;font-weight:800;cursor:pointer}
+    #topRow{display:none;flex-direction:column;align-items:center;margin-top:10px}
+    .timer-box{font-size:48px;font-weight:900;font-family:'Courier New',monospace}
+    #kolomInfo{margin-top:5px;font-weight:bold;color:var(--navy)}
+    #testArea{display:none}
+    .acuan-container{max-width:520px;margin:0 auto 30px}
+    .acuan{width:100%;border-collapse:collapse}
+    .acuan td{border:1px solid #cbd5e1;height:65px;text-align:center;font-size:36px;font-weight:900}
+    .acuan .label{background:var(--gray);font-size:18px}
+    .soal-text{font-size:60px;font-weight:900;letter-spacing:15px;background:#f8fafc;padding:20px 40px;border-radius:12px;border:2px solid var(--gray)}
+    .pilihan-container{display:flex;justify-content:center;gap:15px;margin-top:30px}
+    .pilihan-btn{width:75px;height:75px;font-size:32px;font-weight:bold;cursor:pointer;border:2px solid var(--navy);background:#fff;border-radius:12px;color:var(--navy);display:flex;align-items:center;justify-content:center}
+    .pilihan-btn:active{transform:scale(.85);background:var(--gold);color:#fff;border-color:var(--gold)}
+    #hasilArea{display:none}
+    .summary-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:25px 0}
+    .card-skor{border:1px solid #e2e8f0;border-radius:12px;padding:16px;text-align:center}
+    .card-skor b{font-size:11px;color:#64748b;display:block;margin-bottom:6px}
+    .val-skor{font-size:28px;font-weight:900}
+    footer{text-align:center;font-size:13px;color:#475569;border-top:2px solid var(--gray);padding-top:15px;margin-top:auto}
+    /* === COUNTDOWN OVERLAY (JAM PASIR) === */
+    #countOverlay{position:fixed;inset:0;background:rgba(255,255,255,.92);display:none;align-items:center;justify-content:center;z-index:9999}
+    .count-box{display:flex;flex-direction:column;align-items:center;gap:12px}
+    .hourglass{display:none}
+.hourglass-svg{filter:drop-shadow(0 4px 6px rgba(0,0,0,.15))}
+.hg-rot{transform-origin:50% 50%;animation:hgspin .9s ease-in-out infinite}
+@keyframes hgspin{0%{transform:rotate(0)}50%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+.sand-top{animation:sandTop .9s linear infinite}
+.sand-bottom{animation:sandBottom .9s linear infinite}
+@keyframes sandTop{0%{opacity:1}100%{opacity:.2}}
+@keyframes sandBottom{0%{opacity:.2}100%{opacity:1}}
+    .hourglass:before,.hourglass:after{content:'';position:absolute;left:0;right:0;margin:auto;border-left:20px solid transparent;border-right:20px solid transparent}
+    .hourglass:before{top:0;border-top:30px solid var(--navy)}
+    .hourglass:after{bottom:0;border-bottom:30px solid var(--gold)}
+    @keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(180deg)}}
+    .count-num{font-size:56px;font-weight:900;color:var(--navy)}
+  </style>
+</head>
+<body>
+  <div id="countOverlay">
+    <div class="count-box">
+      <svg class="hourglass-svg" viewBox="0 0 100 160" width="48" height="76" aria-hidden="true"><defs><linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f5d76e"/><stop offset="100%" stop-color="#d4a017"/></linearGradient></defs><g class="hg-rot"><path d="M20 10h60v15c0 15-20 25-20 35s20 20 20 35v15H20v-15c0-15 20-25 20-35S20 40 20 25z" fill="none" stroke="#0b2340" stroke-width="6"/><path class="sand-top" d="M28 28h44c0 10-22 16-22 26z" fill="url(#sand)"/><path class="sand-bottom" d="M50 78c0 10 22 16 22 26H28c0-10 22-16 22-26z" fill="url(#sand)"/></g></svg>
+      <div id="countNum" class="count-num">3</div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header><h1>Tes Kecermatan (Huruf Hilang)</h1></header>
+
+    <div id="loginBox">
+      <input id="username" placeholder="Nama Lengkap" />
+      <button onclick="startLogin()">MULAI TES</button>
+    </div>
+
+    <div id="topRow">
+      <div class="timer-box" id="timer">00:00:60</div>
+      <div id="kolomInfo">KOLOM 1 / 10</div>
+    </div>
+
+    <div id="testArea">
+      <div class="acuan-container"><table class="acuan" id="acuanTable"></table></div>
+      <div style="text-align:center"><div id="soal" class="soal-text">---</div></div>
+      <div id="pilihan" class="pilihan-container"></div>
+    </div>
+
+    <div id="hasilArea">
+      <h2 style="text-align:center">HASIL TES</h2>
+      <div id="namaPeserta" style="text-align:center;font-weight:900;font-size:20px;color:#0b2340;margin-bottom:10px"></div>
+      <div id="summaryBox" class="summary-cards"></div>
+      <div id="labelKecepatan" style="text-align:center;font-weight:800;margin-top:10px;font-size:15px"></div>
+
+      <div id="profilPolri" style="margin:25px 0;padding:20px;border:2px solid #e2e8f0;border-radius:12px;background:#f8fafc">
+        <h3 style="text-align:center;color:#0b2340">PROFIL KERJA – TES KECERMATAN</h3>
+        <div id="profilIsi"></div>
+      </div>
+
+      <canvas id="chartPauli"></canvas>
+    </div>
+
+    <footer>
+      <div style="font-size:12px;color:#64748b;margin-bottom:6px">Interpretasi bersifat simulatif dan digunakan untuk keperluan demo/latihan.</div>
+      <b>Persona Research & Consulting</b><br>© 2026
+    </footer>
+  </div>
+
+  <script>
+    // === CLICK SOUND (SUPER HALUS) ===
+    const clickAudio = new Audio('data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQgAAAAA/////wAAAP///wAAAP///wAAAP///wAAAP///wAAAP///wAA');
+    clickAudio.volume = 0.15;
+    function playClick(){ try{ clickAudio.currentTime=0; clickAudio.play(); }catch(e){} }
+
+    // === COUNTDOWN OVERLAY (3-2-1-MULAI) ===
+    function countdown(cb){
+      const ov=document.getElementById('countOverlay');
+      const num=document.getElementById('countNum');
+      const seq=[3,2,1,'MULAI'];
+      const stepMs=700; // dipercepat
+      let i=0;
+      ov.style.display='flex';
+      num.textContent=seq[i];
+      const cd=setInterval(()=>{
+        i++;
+        if(i<seq.length){
+          num.textContent=seq[i];
+        }else{
+          clearInterval(cd);
+          ov.style.display='none';
+          cb();
+        }
+      },stepMs);
+    }
+
+    // === DATA & STATE ===
+    const BANK=["QZMPA","LXRDT","VNSHK","EYCJW","OBGFI","UQWRA","TKZEM","PSYHD","CFLVN","JIGXB"]; // 10 kolom
+    let idx=0,timer=60,iv=null,results=[],username="";
+
+    function startLogin(){
+      const u=document.getElementById('username').value;
+      if(!u) return alert('Nama wajib diisi');
+      username=u;
+      document.getElementById('loginBox').style.display='none';
+      // Countdown hanya SEKALI sebelum Kolom 1
+      countdown(startKolom);
+    }
+
+    function startKolom(){
+      document.getElementById('topRow').style.display='flex';
+      document.getElementById('testArea').style.display='block';
+      document.getElementById('kolomInfo').textContent=`KOLOM ${idx+1} / 10`;
+
+      timer=60;
+      document.getElementById('timer').textContent=`00:00:${timer}`;
+      if(!results[idx]) results.push({t:0,b:0,s:0});
+      renderAcuan(BANK[idx]);
+      nextSoal();
+
+      iv=setInterval(()=>{
+        timer--;
+        document.getElementById('timer').textContent=`00:00:${String(timer).padStart(2,'0')}`;
+        if(timer<=0){
+          clearInterval(iv);
+          idx++;
+          if(idx<10){
+            // Countdown hanya saat PINDAH KOLOM
+            countdown(startKolom);
+          } else {
+            showFinal();
+          }
+        }
+      },1000);
+    }
+
+    function renderAcuan(str){
+      let h1='<tr>',h2='<tr>';
+      [...str].forEach((c,i)=>{ h1+=`<td>${c}</td>`; h2+=`<td class="label">${String.fromCharCode(65+i)}</td>`; });
+      document.getElementById('acuanTable').innerHTML=h1+'</tr>'+h2+'</tr>';
+    }
+
+    function nextSoal(){
+      const pool=[...BANK[idx]];
+      const miss=Math.floor(Math.random()*5);
+      const correct=String.fromCharCode(65+miss);
+      const disp=pool.filter((_,i)=>i!==miss).sort(()=>Math.random()-0.5);
+      document.getElementById('soal').textContent=disp.join(' ');
+      const p=document.getElementById('pilihan'); p.innerHTML='';
+      ['A','B','C','D','E'].forEach(l=>{
+        const b=document.createElement('button'); b.className='pilihan-btn'; b.textContent=l;
+        b.onclick=()=>{ playClick(); results[idx].t++; l===correct?results[idx].b++:results[idx].s++; nextSoal(); };
+        p.appendChild(b);
+      });
+    }
+
+    function getProfilPolri(minVal,totalSalah,rentang,totals){
+      let ket,rekom; let pola='Stabil';
+      if(totals[9]>totals[0]+2) pola='Meningkat Bertahap'; else if(totals[0]>totals[9]+2) pola='Menurun';
+      if(rentang>=8) pola='Fluktuatif';
+      if(minVal>=15 && totalSalah<=5 && rentang<=5){ rekom='MEMENUHI SYARAT'; ket='Menunjukkan kecepatan kerja yang baik dengan kesalahan minimal dan kestabilan performa yang terjaga.'; }
+      else if(minVal<5){ rekom='TIDAK MEMENUHI SYARAT'; ket='Kecepatan kerja berada jauh di bawah standar.'; }
+      else{ rekom='PERLU PERTIMBANGAN'; ket='Performa kerja berada pada tingkat menengah.'; }
+      return `<b>KECEPATAN:</b> ${minVal>=15?'Baik':minVal>=10?'Cukup':'Lambat'}<br>`+
+             `<b>KETELITIAN:</b> ${totalSalah<=5?'Baik':totalSalah<=15?'Cukup':'Kurang'}<br>`+
+             `<b>KESTABILAN:</b> ${rentang<=5?'Stabil':rentang<=7?'Cukup Stabil':'Tidak Stabil'}<br><br>`+
+             `<b>Pola Kerja:</b> ${pola}<br><br>`+
+             `<b>Interpretasi:</b><br>${ket}<br><br>`+
+             `<b>Rekomendasi:</b> <b>${rekom}</b>`;
+    }
+
+    function showFinal(){
+      document.getElementById('testArea').style.display='none';
+      document.getElementById('topRow').style.display='none';
+      document.getElementById('hasilArea').style.display='block';
+      document.getElementById('namaPeserta').textContent=username.toUpperCase();
+      const totals=results.map(r=>r.t);
+      const minVal=Math.min(...totals); const maxVal=Math.max(...totals); const rentang=maxVal-minVal;
+      const totalSalah=results.reduce((a,b)=>a+b.s,0);
+      document.getElementById('summaryBox').innerHTML=`
+        <div class='card-skor'><b>KECEPATAN</b><span class='val-skor' style='color:var(--blue)'>${minVal}</span></div>
+        <div class='card-skor'><b>KETELITIAN (SALAH)</b><span class='val-skor' style='color:var(--danger)'>${totalSalah}</span></div>
+        <div class='card-skor'><b>KESTABILAN</b><span class='val-skor' style='color:var(--success)'>${rentang}</span></div>`;
+      const lk=document.getElementById('labelKecepatan');
+      if(minVal>=15){ lk.textContent='KECEPATAN: BAIK'; lk.style.color='var(--success)'; }
+      else if(minVal>=10){ lk.textContent='KECEPATAN: CUKUP'; lk.style.color='var(--blue)'; }
+      else{ lk.textContent='KECEPATAN: LAMBAT'; lk.style.color='var(--danger)'; }
+      document.getElementById('profilIsi').innerHTML=getProfilPolri(minVal,totalSalah,rentang,totals);
+      new Chart(document.getElementById('chartPauli'),{ type:'line', data:{ labels:[1,2,3,4,5,6,7,8,9,10], datasets:[{ data:totals, borderWidth:3, fill:false }] }, options:{ scales:{ y:{ beginAtZero:true } } } });
+    }
+
+    // === BASIC SELF-TESTS (DEV) ===
+    (function selfTests(){
+      console.assert(Array.isArray(BANK) && BANK.length===10,'BANK harus berisi 10 kolom');
+      console.assert(typeof countdown==='function','countdown harus terdefinisi');
+    })();
+  </script>
+</body>
+</html>
